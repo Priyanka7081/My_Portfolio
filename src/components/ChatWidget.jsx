@@ -1,97 +1,56 @@
-// import React, { useState } from "react";
-// import { FaRobot, FaTimes, FaCommentDots, FaMicrophone } from "react-icons/fa";
-
-// function ChatWidget() {
-//   const [open, setOpen] = useState(false);
-
-//   return (
-//     <>
-//       {/* ================= POPUP CARD ================= */}
-//       {open && (
-//         <div className="fixed bottom-24 right-6 w-[320px] bg-white rounded-2xl shadow-2xl z-50 overflow-hidden">
-
-//           {/* Glow Background */}
-//           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-green-400/10 to-yellow-300/10 blur-2xl"></div>
-
-//           <div className="relative p-6 text-center">
-
-//             {/* Close Button */}
-//             <button
-//               onClick={() => setOpen(false)}
-//               className="absolute top-3 right-3 text-gray-400 hover:text-black"
-//             >
-//               <FaTimes />
-//             </button>
-
-//             {/* Bot Icon */}
-//             <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 via-green-400 to-yellow-300 flex items-center justify-center text-white text-2xl shadow-lg">
-//               <FaRobot />
-//             </div>
-
-//             {/* Title */}
-//             <h2 className="text-xl font-semibold mt-4">👋 Hi there!</h2>
-
-//             {/* Message */}
-//             <p className="text-gray-600 mt-2">
-//               How can I help you with{" "}
-//               <span className="text-blue-600 font-medium">
-//                 Uttam Maurya
-//               </span>{" "}
-//               today?
-//             </p>
-
-//             {/* Buttons */}
-//             <div className="mt-5 flex gap-3 justify-center">
-
-//               <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition">
-//                 <FaCommentDots /> Chat
-//               </button>
-
-//               <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition">
-//                 <FaMicrophone /> Voice
-//               </button>
-
-//             </div>
-//           </div>
-//         </div>
-//       )}
-
-//       {/* ================= FLOAT BUTTON ================= */}
-//       <button
-//         onClick={() => setOpen(!open)}
-//         className="fixed bottom-6 right-6 w-16 h-16 rounded-full 
-//         bg-gradient-to-br from-blue-600 via-green-400 to-yellow-300 
-//         text-white text-2xl shadow-2xl flex items-center justify-center
-//         hover:scale-110 transition z-50"
-//       >
-//         <FaRobot />
-//       </button>
-//     </>
-//   );
-// }
-
-// export default ChatWidget;
-
-
-
-import React, { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   FaRobot,
   FaTimes,
-  FaCommentDots,
+  FaPaperPlane,
   FaMicrophone,
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
+
+const QUICK_PROMPTS = ["Skills", "Projects", "Experience", "Resume", "Contact"];
 
 function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [messages, setMessages] = useState([
-    { text: "Hi 👋 How can I help you?", sender: "bot" },
+    {
+      text: "Hi 👋 I'm Priyanka Kumari's portfolio assistant. Ask about skills, projects, internship, or contact info!",
+      sender: "bot",
+    },
   ]);
   const [input, setInput] = useState("");
 
   const recognitionRef = useRef(null);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+
+  // ================= SIMPLE BOT =================
+  const getBotReply = (text) => {
+    const msg = text.toLowerCase();
+
+    if (msg.includes("hello") || msg.includes("hi"))
+      return "Hello 👋 Welcome to Priyanka Kumari's portfolio! Tap a quick topic below or ask anything.";
+
+    if (msg.includes("skill") || msg.includes("tech") || msg.includes("stack"))
+      return "Priyanka works with MERN (React.js, Next.js, Node.js, Express.js, MongoDB), MySQL, Java, Socket.io, WebRTC, Tailwind CSS, AWS S3 (Basics) & Git.";
+
+    if (msg.includes("project"))
+      return "Live highlights: CodeView (code-view.in — real-time collaborative editor with WebRTC & AI), RC Services Lead Dashboard (rcservices.co.in), and PetWorld!";
+
+    if (msg.includes("intern") || msg.includes("experience") || msg.includes("work"))
+      return "Full Stack Developer at RC Services (Sep 2026–Present), Frontend Developer at Tech5tecknology (2025–2026), Software Engineer Intern at Trayistats AI (2025), & Wayspire MERN Intern (2024).";
+
+    if (msg.includes("resume") || msg.includes("cv") || msg.includes("education"))
+      return "B.Tech CSE (GNIOT, 2026) & Diploma IT (2023). You can download Priyanka's latest resume via 'Download Resume' in the Hero or Contact section!";
+
+    if (msg.includes("contact") || msg.includes("email") || msg.includes("hire") || msg.includes("phone"))
+      return "Email: priyankau7081@gmail.com | Phone: +91 7081550355 | Noida, UP.";
+
+    return "Thanks for reaching out! Ask about Skills, Projects, Experience, Resume, or email priyankau7081@gmail.com.";
+  };
 
   // ================= SEND MESSAGE =================
   const sendMessage = (text) => {
@@ -107,29 +66,16 @@ function ChatWidget() {
     setInput("");
   };
 
-  // ================= SIMPLE BOT =================
-  const getBotReply = (text) => {
-    const msg = text.toLowerCase();
-
-    if (msg.includes("hello") || msg.includes("hi"))
-      return "Hello 👋 How can I assist you?";
-
-    if (msg.includes("project"))
-      return "You can check our projects on the website.";
-
-    if (msg.includes("contact"))
-      return "Email: uttammaurya377@gmail.com";
-
-    return "Thanks for your message! We'll respond soon.";
-  };
-
   // ================= VOICE =================
   const startVoice = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Voice not supported");
+      setMessages((prev) => [
+        ...prev,
+        { text: "Voice input is not supported in this browser.", sender: "bot" },
+      ]);
       return;
     }
 
@@ -156,71 +102,103 @@ function ChatWidget() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 80, scale: 0.8 }}
+            initial={{ opacity: 0, y: 60, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 80, scale: 0.8 }}
-            transition={{ duration: 0.3 }}
-            className="fixed bottom-24 right-6 w-[340px] h-[480px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden"
+            exit={{ opacity: 0, y: 60, scale: 0.9 }}
+            transition={{ duration: 0.25 }}
+            className="fixed bottom-24 right-6 w-[340px] max-w-[calc(100vw-2rem)] h-[480px] 
+            bg-[#0b1224]/95 backdrop-blur-xl border border-white/15 text-white 
+            rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.65)] z-50 flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 via-green-400 to-yellow-300 text-white p-4 flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <FaRobot /> Assistant
+            <div className="bg-gradient-to-r from-sky-500/90 via-emerald-500/90 to-cyan-400/90 text-slate-950 p-4 flex justify-between items-center font-semibold">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-full bg-slate-950/15 flex items-center justify-center">
+                  <FaRobot />
+                </span>
+                <div>
+                  <p className="text-sm leading-tight">Portfolio Assistant</p>
+                  <p className="text-[11px] font-medium opacity-80">
+                    Priyanka Kumari
+                  </p>
+                </div>
               </div>
 
-              <button onClick={() => setOpen(false)}>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="p-1.5 rounded-lg hover:bg-black/10 transition"
+              >
                 <FaTimes />
               </button>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3">
               {messages.map((msg, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, x: msg.sender === "user" ? 50 : -50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className={`max-w-[75%] px-3 py-2 rounded-lg text-sm ${
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
                     msg.sender === "user"
-                      ? "bg-blue-600 text-white ml-auto"
-                      : "bg-gray-200 text-black"
+                      ? "bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-medium ml-auto rounded-br-sm"
+                      : "bg-white/10 border border-white/10 text-gray-100 rounded-bl-sm"
                   }`}
                 >
                   {msg.text}
                 </motion.div>
               ))}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Quick Prompt Chips */}
+            <div className="px-3 pb-2 flex gap-1.5 flex-wrap">
+              {QUICK_PROMPTS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => sendMessage(chip)}
+                  className="text-xs px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 
+                  border border-white/10 hover:border-emerald-400/40 text-gray-200 transition"
+                >
+                  {chip}
+                </button>
+              ))}
             </div>
 
             {/* Input */}
-            <div className="p-3 border-t flex gap-2">
+            <div className="p-3 border-t border-white/10 bg-black/20 flex gap-2">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type message..."
-                className="flex-1 border rounded-lg px-3 py-2 text-sm outline-none"
+                placeholder="Ask something..."
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-400 outline-none focus:ring-2 focus:ring-emerald-400/60"
                 onKeyDown={(e) => e.key === "Enter" && sendMessage(input)}
               />
 
               {/* Send */}
               <button
                 onClick={() => sendMessage(input)}
-                className="bg-blue-600 text-white px-3 rounded-lg"
+                aria-label="Send message"
+                className="bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 px-3 rounded-xl hover:brightness-110 transition"
               >
-                <FaCommentDots />
+                <FaPaperPlane className="text-sm" />
               </button>
 
               {/* Voice */}
               <motion.button
                 onClick={startVoice}
+                aria-label="Voice input"
                 animate={
                   listening
-                    ? { scale: [1, 1.2, 1], boxShadow: "0 0 20px #22c55e" }
+                    ? { scale: [1, 1.15, 1], boxShadow: "0 0 20px #22c55e" }
                     : { scale: 1 }
                 }
                 transition={{ repeat: listening ? Infinity : 0, duration: 1 }}
-                className="bg-green-500 text-white px-3 rounded-lg"
+                className="bg-white/10 border border-white/10 text-emerald-400 px-3 rounded-xl hover:bg-white/15 transition"
               >
                 <FaMicrophone />
               </motion.button>
@@ -232,19 +210,15 @@ function ChatWidget() {
       {/* ================= FLOAT BUTTON ================= */}
       <motion.button
         onClick={() => setOpen(!open)}
-        animate={{
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 2,
-        }}
-        className="fixed bottom-6 right-6 w-16 h-16 rounded-full 
-        bg-gradient-to-br from-blue-600 via-green-400 to-yellow-300 
-        text-white text-2xl shadow-2xl flex items-center justify-center
-        hover:scale-110 z-50"
+        aria-label="Toggle portfolio assistant"
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        className="fixed bottom-6 right-6 w-14 h-14 rounded-full 
+        bg-gradient-to-br from-sky-400 via-emerald-400 to-cyan-300 
+        text-slate-950 text-xl shadow-[0_0_25px_rgba(34,197,94,0.45)] 
+        flex items-center justify-center z-50"
       >
-        <FaRobot />
+        {open ? <FaTimes /> : <FaRobot />}
       </motion.button>
     </>
   );
